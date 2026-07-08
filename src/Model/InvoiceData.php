@@ -6,6 +6,7 @@ namespace SyliusInvoicingNav\Model;
 
 use Sylius\InvoicingPlugin\Entity\InvoiceInterface;
 use SyliusInvoicingNav\Enum\NavInvoiceOperation;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class InvoiceData
 {
@@ -83,5 +84,29 @@ class InvoiceData
         $this->invoiceMain = $invoiceMain;
 
         return $this;
+    }
+
+    #[SerializedName('@xmlns')]
+    public function getXmlns(): string
+    {
+        return self::NAMESPACE;
+    }
+
+    #[SerializedName('@xmlns:xsi')]
+    public function getXmlnsXsi(): string
+    {
+        return 'http://www.w3.org/2001/XMLSchema-instance';
+    }
+
+    #[SerializedName('@xmlns:base')]
+    public function getXmlnsBase(): string
+    {
+        return DetailedAddress::NAMESPACE;
+    }
+
+    #[SerializedName('@xsi:schemaLocation')]
+    public function getXsiSchemaLocation(): string
+    {
+        return self::NAMESPACE.' invoiceData.xsd';
     }
 }

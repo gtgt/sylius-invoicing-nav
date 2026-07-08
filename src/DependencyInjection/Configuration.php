@@ -11,7 +11,7 @@ class Configuration implements ConfigurationInterface
 {
     public function getConfigTreeBuilder(): TreeBuilder
     {
-        $treeBuilder = new TreeBuilder('sylius_invoicing_nav_plugin');
+        $treeBuilder = new TreeBuilder('sylius_invoicing_nav');
         $rootNode = $treeBuilder->getRootNode();
 
         $rootNode

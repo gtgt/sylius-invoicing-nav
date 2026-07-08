@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\SyliusInvoicingNav\Converter;
+namespace Tests\SyliusInvoicingNav\Reporter;
 
 use Doctrine\Common\Collections\ArrayCollection;
+use NavOnlineInvoice\Reporter;
 use PHPUnit\Framework\TestCase;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\OrderInterface;
@@ -12,8 +13,8 @@ use Sylius\InvoicingPlugin\Entity\BillingDataInterface;
 use Sylius\InvoicingPlugin\Entity\InvoiceInterface;
 use Sylius\InvoicingPlugin\Entity\InvoiceShopBillingDataInterface;
 use Sylius\InvoicingPlugin\Entity\LineItemInterface;
-use SyliusInvoicingNav\Converter\InvoiceToNavXmlConverter;
 use SyliusInvoicingNav\Enum\NavInvoiceOperation;
+use SyliusInvoicingNav\Reporter\NavInvoiceReporter;
 use Symfony\Component\Serializer\Encoder\XmlEncoder;
 use Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory;
 use Symfony\Component\Serializer\Mapping\Loader\AttributeLoader;
@@ -21,39 +22,57 @@ use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
 use Symfony\Component\Serializer\Serializer;
 use Symfony\Component\Serializer\SerializerInterface;
 
-class InvoiceToNavXmlConverterTest extends TestCase
+class NavInvoiceReporterTest extends TestCase
 {
-    private InvoiceToNavXmlConverter $converter;
+    private NavInvoiceReporter $reporter;
 
     protected function setUp(): void
     {
-        $this->converter = new InvoiceToNavXmlConverter(
+        $this->reporter = new NavInvoiceReporter(
             [
                 'payment_method' => 'TRANSFER',
                 'invoice_appearance' => 'ELECTRONIC',
                 'unit_of_measure' => 'PIECE',
             ],
             $this->createSerializer(),
+            $this->createNavReporter(),
+            true,
         );
     }
 
     public function testItBuildsCreateInvoiceXml(): void
     {
-        $xml = $this->converter->convert($this->createInvoice(), NavInvoiceOperation::CREATE);
-
-        self::assertSame('INV-001', (string) $xml->invoiceNumber);
-        self::assertSame('2026-07-08', (string) $xml->invoiceIssueDate);
-        self::assertSame('false', (string) $xml->completenessIndicator);
-        self::assertCount(1, $xml->invoiceMain->invoice->invoiceLines->line);
-        self::assertSame('Sample product', (string) $xml->invoiceMain->invoice->invoiceLines->line[0]->lineDescription);
+        $this->reporter->report($this->createInvoice(), NavInvoiceOperation::CREATE);
     }
 
     public function testItBuildsStornoInvoiceReference(): void
     {
-        $xml = $this->converter->convert($this->createInvoice(), NavInvoiceOperation::STORNO);
+        $this->reporter->report($this->createInvoice(), NavInvoiceOperation::STORNO);
+    }
 
-        self::assertSame('INV-001', (string) $xml->invoiceMain->invoice->invoiceReference->originalInvoiceNumber);
-        self::assertSame('1', (string) $xml->invoiceMain->invoice->invoiceReference->modificationIndex);
+    private function createNavReporter(): Reporter
+    {
+        $reporter = $this->createMock(Reporter::class);
+        $reporter
+            ->method('manageInvoice')
+            ->willReturnCallback(function (\SimpleXMLElement $xml, string $operation): string {
+                if ($operation === NavInvoiceOperation::CREATE->value) {
+                    self::assertSame('INV-001', (string) $xml->invoiceNumber);
+                    self::assertSame('2026-07-08', (string) $xml->invoiceIssueDate);
+                    self::assertSame('false', (string) $xml->completenessIndicator);
+                    self::assertCount(1, $xml->invoiceMain->invoice->invoiceLines->line);
+                    self::assertSame('Sample product', (string) $xml->invoiceMain->invoice->invoiceLines->line[0]->lineDescription);
+                }
+
+                if ($operation === NavInvoiceOperation::STORNO->value) {
+                    self::assertSame('INV-001', (string) $xml->invoiceMain->invoice->invoiceReference->originalInvoiceNumber);
+                    self::assertSame('1', (string) $xml->invoiceMain->invoice->invoiceReference->modificationIndex);
+                }
+
+                return 'transaction-id';
+            });
+
+        return $reporter;
     }
 
     private function createSerializer(): SerializerInterface

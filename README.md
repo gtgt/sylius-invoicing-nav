@@ -78,6 +78,14 @@ SYLIUS_INVOICING_NAV_SOFTWARE_DEV_TAX_NUMBER=
 
 Set `SYLIUS_INVOICING_NAV_ENABLED=1` when you are ready to submit invoices to NAV.
 
+Configuration is read from environment variables (with defaults defined in the plugin `Configuration` class). You can override values in `config/packages/sylius_invoicing_nav.yaml` if needed:
+
+```yaml
+sylius_invoicing_nav:
+    enabled: true
+    api_url: 'https://api-test.onlineszamla.nav.gov.hu/invoiceService/v3'
+```
+
 For production, change the API URL to:
 
 ```dotenv
