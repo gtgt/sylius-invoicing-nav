@@ -1,0 +1,55 @@
+{
+    "name": "gtgt/sylius-invoicing-nav",
+    "type": "sylius-plugin",
+    "keywords": [
+        "sylius",
+        "sylius-plugin",
+        "nav",
+        "invoice",
+        "hungary",
+        "online-invoice"
+    ],
+    "description": "Sylius plugin for reporting invoices to the Hungarian NAV Online Invoice system.",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Tamás Gere",
+            "email": "788449+gtgt@users.noreply.github.com"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "pzs/nav-online-invoice": "^3.0",
+        "sylius/invoicing-plugin": "^2.2",
+        "sylius/sylius": "^2.1",
+        "symfony/config": "^6.4 || ^7.2",
+        "symfony/dependency-injection": "^6.4 || ^7.2",
+        "symfony/event-dispatcher": "^6.4 || ^7.2",
+        "symfony/http-kernel": "^6.4 || ^7.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "sylius-labs/coding-standard": "^4.4"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": false
+        }
+    },
+    "extra": {
+        "symfony": {
+            "require": "^7.2",
+            "allow-contrib": true
+        },
+        "branch-alias": {
+            "dev-master": "1.0-dev"
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "SyliusInvoicingNav\\": "src/",
+            "Tests\\SyliusInvoicingNav\\": "tests/"
+        }
+    }
+}

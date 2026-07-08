@@ -1,0 +1,14 @@
+{
+    "bundles": {
+        "SyliusInvoicingNav\\SyliusInvoicingNavPlugin": ["all"]
+    },
+    "post-install-output": [
+        "<bg=blue;fg=white>                                                      </>",
+        "<bg=blue;fg=white>  NAV invoicing plugin — Flex recipe applied          </>",
+        "<bg=blue;fg=white>                                                      </>",
+        "",
+        "  * Configure NAV credentials in <comment>.env</comment> (see plugin README)",
+        "  * Set <comment>SYLIUS_INVOICING_NAV_ENABLED=1</comment> when ready",
+        ""
+    ]
+}
