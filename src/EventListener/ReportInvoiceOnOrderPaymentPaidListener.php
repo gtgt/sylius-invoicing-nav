@@ -5,36 +5,27 @@ declare(strict_types=1);
 namespace SyliusInvoicingNav\EventListener;
 
 use Psr\Log\LoggerInterface;
+use Sylius\InvoicingPlugin\Doctrine\ORM\InvoiceRepositoryInterface;
+use Sylius\InvoicingPlugin\Event\OrderPaymentPaid;
 use SyliusInvoicingNav\Enum\NavInvoiceOperation;
-use SyliusInvoicingNav\Event\InvoiceCancelled;
-use SyliusInvoicingNav\Event\InvoiceCreated;
 use SyliusInvoicingNav\Reporter\NavInvoiceReporterInterface;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
-final class ReportInvoiceToNavListener
+#[AsMessageHandler(bus: 'sylius.event_bus')]
+class ReportInvoiceOnOrderPaymentPaidListener
 {
     public function __construct(
+        private readonly InvoiceRepositoryInterface $invoiceRepository,
         private readonly NavInvoiceReporterInterface $navInvoiceReporter,
         private readonly LoggerInterface $logger,
-        private readonly bool $enabled,
     ) {
     }
 
-    public function onInvoiceCreated(InvoiceCreated $event): void
+    public function __invoke(OrderPaymentPaid $event): void
     {
-        if (!$this->enabled) {
-            return;
-        }
+        $invoice = $this->invoiceRepository->findByOrderNumber($event->orderNumber())[0];
 
-        $this->report($event->invoice(), NavInvoiceOperation::Create);
-    }
-
-    public function onInvoiceCancelled(InvoiceCancelled $event): void
-    {
-        if (!$this->enabled) {
-            return;
-        }
-
-        $this->report($event->invoice(), NavInvoiceOperation::Storno);
+        $this->report($invoice, NavInvoiceOperation::CREATE);
     }
 
     private function report(\Sylius\InvoicingPlugin\Entity\InvoiceInterface $invoice, NavInvoiceOperation $operation): void

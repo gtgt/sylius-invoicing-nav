@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace SyliusInvoicingNav\Reporter;
 
+use NavOnlineInvoice\Reporter;
 use Sylius\InvoicingPlugin\Entity\InvoiceInterface;
 use SyliusInvoicingNav\Converter\InvoiceToNavXmlConverter;
 use SyliusInvoicingNav\Enum\NavInvoiceOperation;
 use SyliusInvoicingNav\Exception\NavReportingException;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-final class NavInvoiceReporter implements NavInvoiceReporterInterface
+class NavInvoiceReporter implements NavInvoiceReporterInterface
 {
     public function __construct(
         private readonly InvoiceToNavXmlConverter $invoiceToNavXmlConverter,
-        private readonly \NavOnlineInvoice\Reporter $navReporter,
+        private readonly Reporter $navReporter,
+        #[Autowire('%sylius_invoicing_nav.enabled%')]
         private readonly bool $enabled,
     ) {
     }

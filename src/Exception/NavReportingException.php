@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SyliusInvoicingNav\Exception;
 
-final class NavReportingException extends \RuntimeException
+class NavReportingException extends \RuntimeException
 {
     public static function forInvoice(string $invoiceNumber, string $operation, \Throwable $previous): self
     {

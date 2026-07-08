@@ -1,0 +1,9 @@
+framework:
+    serializer:
+        named_serializers:
+            sylius_invoicing_nav:
+                include_built_in_normalizers: true
+                include_built_in_encoders: true
+                default_context:
+                    xml_encoding: 'UTF-8'
+                    xml_version: '1.0'

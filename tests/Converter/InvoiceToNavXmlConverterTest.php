@@ -14,18 +14,32 @@ use Sylius\InvoicingPlugin\Entity\InvoiceShopBillingDataInterface;
 use Sylius\InvoicingPlugin\Entity\LineItemInterface;
 use SyliusInvoicingNav\Converter\InvoiceToNavXmlConverter;
 use SyliusInvoicingNav\Enum\NavInvoiceOperation;
+use Symfony\Component\Serializer\Encoder\XmlEncoder;
+use Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory;
+use Symfony\Component\Serializer\Mapping\Loader\AttributeLoader;
+use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
+use Symfony\Component\Serializer\Serializer;
+use Symfony\Component\Serializer\SerializerInterface;
 
-final class InvoiceToNavXmlConverterTest extends TestCase
+class InvoiceToNavXmlConverterTest extends TestCase
 {
-    public function test_it_builds_create_invoice_xml(): void
-    {
-        $converter = new InvoiceToNavXmlConverter([
-            'payment_method' => 'TRANSFER',
-            'invoice_appearance' => 'ELECTRONIC',
-            'unit_of_measure' => 'PIECE',
-        ]);
+    private InvoiceToNavXmlConverter $converter;
 
-        $xml = $converter->convert($this->createInvoice(), NavInvoiceOperation::Create);
+    protected function setUp(): void
+    {
+        $this->converter = new InvoiceToNavXmlConverter(
+            [
+                'payment_method' => 'TRANSFER',
+                'invoice_appearance' => 'ELECTRONIC',
+                'unit_of_measure' => 'PIECE',
+            ],
+            $this->createSerializer(),
+        );
+    }
+
+    public function testItBuildsCreateInvoiceXml(): void
+    {
+        $xml = $this->converter->convert($this->createInvoice(), NavInvoiceOperation::CREATE);
 
         self::assertSame('INV-001', (string) $xml->invoiceNumber);
         self::assertSame('2026-07-08', (string) $xml->invoiceIssueDate);
@@ -34,18 +48,23 @@ final class InvoiceToNavXmlConverterTest extends TestCase
         self::assertSame('Sample product', (string) $xml->invoiceMain->invoice->invoiceLines->line[0]->lineDescription);
     }
 
-    public function test_it_builds_storno_invoice_reference(): void
+    public function testItBuildsStornoInvoiceReference(): void
     {
-        $converter = new InvoiceToNavXmlConverter([
-            'payment_method' => 'TRANSFER',
-            'invoice_appearance' => 'ELECTRONIC',
-            'unit_of_measure' => 'PIECE',
-        ]);
-
-        $xml = $converter->convert($this->createInvoice(), NavInvoiceOperation::Storno);
+        $xml = $this->converter->convert($this->createInvoice(), NavInvoiceOperation::STORNO);
 
         self::assertSame('INV-001', (string) $xml->invoiceMain->invoice->invoiceReference->originalInvoiceNumber);
         self::assertSame('1', (string) $xml->invoiceMain->invoice->invoiceReference->modificationIndex);
+    }
+
+    private function createSerializer(): SerializerInterface
+    {
+        return new Serializer(
+            [new ObjectNormalizer(new ClassMetadataFactory(new AttributeLoader()))],
+            [new XmlEncoder([
+                XmlEncoder::ENCODING => 'UTF-8',
+                XmlEncoder::VERSION => '1.0',
+            ])],
+        );
     }
 
     private function createInvoice(): InvoiceInterface

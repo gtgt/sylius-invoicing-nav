@@ -8,44 +8,6 @@ services:
         exclude:
             - '../src/SyliusInvoicingNavPlugin.php'
             - '../src/DependencyInjection/'
-            - '../src/Factory/NavReporterFactory.php'
-
-    SyliusInvoicingNav\Converter\InvoiceToNavXmlConverter:
-        arguments:
-            $defaults: '%sylius_invoicing_nav.invoice_defaults%'
-
-    sylius_invoicing_nav.nav_reporter:
-        class: NavOnlineInvoice\Reporter
-        factory: ['SyliusInvoicingNav\Factory\NavReporterFactory', 'create']
-        arguments:
-            - '%sylius_invoicing_nav.api_url%'
-            - '%sylius_invoicing_nav.credentials%'
-            - '%sylius_invoicing_nav.software%'
-
-    SyliusInvoicingNav\Reporter\NavInvoiceReporter:
-        arguments:
-            $navReporter: '@sylius_invoicing_nav.nav_reporter'
-            $enabled: '%sylius_invoicing_nav.enabled%'
+            - '../src/Model/'
 
     SyliusInvoicingNav\Reporter\NavInvoiceReporterInterface: '@SyliusInvoicingNav\Reporter\NavInvoiceReporter'
-
-    SyliusInvoicingNav\EventListener\DispatchInvoiceCreatedOnOrderPlacedListener:
-        arguments:
-            $eventBus: '@sylius.event_bus'
-            $enabled: '%sylius_invoicing_nav.enabled%'
-        tags:
-            - { name: messenger.message_handler, bus: sylius.event_bus, priority: -100 }
-
-    SyliusInvoicingNav\EventListener\DispatchInvoiceCancelledOnOrderCancelListener:
-        arguments:
-            $eventBus: '@sylius.event_bus'
-            $enabled: '%sylius_invoicing_nav.enabled%'
-        tags:
-            - { name: kernel.event_listener, event: workflow.sylius_order.completed.cancel, method: __invoke }
-
-    SyliusInvoicingNav\EventListener\ReportInvoiceToNavListener:
-        arguments:
-            $enabled: '%sylius_invoicing_nav.enabled%'
-        tags:
-            - { name: messenger.message_handler, bus: sylius.event_bus, method: onInvoiceCreated }
-            - { name: messenger.message_handler, bus: sylius.event_bus, method: onInvoiceCancelled }

@@ -6,6 +6,6 @@ namespace SyliusInvoicingNav\Enum;
 
 enum NavInvoiceOperation: string
 {
-    case Create = 'CREATE';
-    case Storno = 'STORNO';
+    case CREATE = 'CREATE';
+    case STORNO = 'STORNO';
 }

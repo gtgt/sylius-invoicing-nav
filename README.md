@@ -8,7 +8,7 @@ The integration uses the official NAV M2M API (v3) via [pzs/nav-online-invoice](
 
 - Reports new outbound invoices to NAV (`CREATE`)
 - Reports cancelled invoices as storno (`STORNO`) when a Sylius order is cancelled
-- Listens to `sylius/invoicing-plugin` `OrderPlaced` events (after invoice generation)
+- Listens to `sylius/invoicing-plugin` `OrderPaymentPaid` events
 - Converts Sylius invoice data to NAV invoice XML (OSA 3.0 data schema)
 - Configurable NAV test/production API endpoints and software metadata
 
@@ -90,7 +90,7 @@ Make sure your Sylius channel shop billing data contains a valid Hungarian tax n
 
 ## How it works
 
-1. When `sylius/invoicing-plugin` generates an invoice on `OrderPlaced`, this plugin dispatches an `InvoiceCreated` event and reports the invoice to NAV with operation `CREATE`.
+1. When `sylius/invoicing-plugin` dispatches `OrderPaymentPaid`, this plugin loads the related invoice and reports it to NAV with operation `CREATE`.
 2. When a Sylius order workflow completes the `cancel` transition (`workflow.sylius_order.completed.cancel`), the plugin finds the related invoice and reports it to NAV with operation `STORNO`.
 
 Both operations use NAV `manageInvoice` via `pzs/nav-online-invoice`.
