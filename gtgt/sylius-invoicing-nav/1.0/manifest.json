@@ -2,12 +2,31 @@
     "bundles": {
         "SyliusInvoicingNav\\SyliusInvoicingNavPlugin": ["all"]
     },
+    "copy-from-package": {
+        "config/install/packages/sylius_invoicing_nav.yaml": "%CONFIG_DIR%/packages/sylius_invoicing_nav.yaml"
+    },
+    "env": {
+        "SYLIUS_INVOICING_NAV_ENABLED": "0",
+        "SYLIUS_INVOICING_NAV_API_URL": "https://api-test.onlineszamla.nav.gov.hu/invoiceService/v3",
+        "SYLIUS_INVOICING_NAV_USERNAME": "",
+        "SYLIUS_INVOICING_NAV_PASSWORD": "",
+        "SYLIUS_INVOICING_NAV_TAX_NUMBER": "",
+        "SYLIUS_INVOICING_NAV_SIGN_KEY": "",
+        "SYLIUS_INVOICING_NAV_EXCHANGE_KEY": "",
+        "SYLIUS_INVOICING_NAV_SOFTWARE_ID": "",
+        "SYLIUS_INVOICING_NAV_SOFTWARE_NAME": "Alemezes Sylius",
+        "SYLIUS_INVOICING_NAV_SOFTWARE_VERSION": "1.0.0",
+        "SYLIUS_INVOICING_NAV_SOFTWARE_DEV_NAME": "",
+        "SYLIUS_INVOICING_NAV_SOFTWARE_DEV_CONTACT": "",
+        "SYLIUS_INVOICING_NAV_SOFTWARE_DEV_TAX_NUMBER": ""
+    },
     "post-install-output": [
         "<bg=blue;fg=white>                                                      </>",
         "<bg=blue;fg=white>  NAV invoicing plugin — Flex recipe applied          </>",
         "<bg=blue;fg=white>                                                      </>",
         "",
-        "  * Configure NAV credentials in <comment>.env</comment> (see plugin README)",
+        "  * Configuration copied to <comment>config/packages/sylius_invoicing_nav.yaml</comment>",
+        "  * NAV credentials added to <comment>.env</comment> (see plugin README)",
         "  * Set <comment>SYLIUS_INVOICING_NAV_ENABLED=1</comment> when ready",
         ""
     ]

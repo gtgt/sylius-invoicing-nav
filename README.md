@@ -46,17 +46,19 @@ Add the VCS repository (until the package is on Packagist) and install:
 composer require gtgt/sylius-invoicing-nav
 ```
 
-### 2. Enable the bundle
+### 2. Flex recipe
 
-Ensure the bundle is registered in `config/bundles.php`:
+On `composer require`, the Flex recipe:
 
-```php
-SyliusInvoicingNav\SyliusInvoicingNavPlugin::class => ['all' => true],
-```
+- registers the bundle in `config/bundles.php`
+- copies `config/packages/sylius_invoicing_nav.yaml` with `%env(...)%` resolvers
+- appends NAV environment variables to `.env`
+
+If you install without Flex, register the bundle and copy the files from `config/install/packages/sylius_invoicing_nav.yaml` manually.
 
 ### 3. Configure NAV credentials
 
-Add the following environment variables to your `.env` file:
+Fill in the variables added to `.env` by the recipe:
 
 ```dotenv
 ###> gtgt/sylius-invoicing-nav ###
@@ -78,19 +80,13 @@ SYLIUS_INVOICING_NAV_SOFTWARE_DEV_TAX_NUMBER=
 
 Set `SYLIUS_INVOICING_NAV_ENABLED=1` when you are ready to submit invoices to NAV.
 
-Configuration is read from environment variables (with defaults defined in the plugin `Configuration` class). You can override values in `config/packages/sylius_invoicing_nav.yaml` if needed:
-
-```yaml
-sylius_invoicing_nav:
-    enabled: true
-    api_url: 'https://api-test.onlineszamla.nav.gov.hu/invoiceService/v3'
-```
-
-For production, change the API URL to:
+For production, change the API URL in `.env`:
 
 ```dotenv
 SYLIUS_INVOICING_NAV_API_URL=https://api.onlineszamla.nav.gov.hu/invoiceService/v3
 ```
+
+You can override any value in `config/packages/sylius_invoicing_nav.yaml` instead of `.env`.
 
 ### 4. Shop billing data
 

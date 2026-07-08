@@ -1,0 +1,21 @@
+sylius_invoicing_nav:
+    enabled: '%env(bool:SYLIUS_INVOICING_NAV_ENABLED)%'
+    api_url: '%env(default:sylius_invoicing_nav.default_api_url:SYLIUS_INVOICING_NAV_API_URL)%'
+    credentials:
+        username: '%env(default::string:SYLIUS_INVOICING_NAV_USERNAME)%'
+        password: '%env(default::string:SYLIUS_INVOICING_NAV_PASSWORD)%'
+        tax_number: '%env(default::string:SYLIUS_INVOICING_NAV_TAX_NUMBER)%'
+        sign_key: '%env(default::string:SYLIUS_INVOICING_NAV_SIGN_KEY)%'
+        exchange_key: '%env(default::string:SYLIUS_INVOICING_NAV_EXCHANGE_KEY)%'
+    software:
+        software_id: '%env(default::string:SYLIUS_INVOICING_NAV_SOFTWARE_ID)%'
+        software_name: '%env(default::string:SYLIUS_INVOICING_NAV_SOFTWARE_NAME)%'
+        software_operation: 'ONLINE_SERVICE'
+        software_main_version: '%env(default::string:SYLIUS_INVOICING_NAV_SOFTWARE_VERSION)%'
+        software_dev_name: '%env(default::string:SYLIUS_INVOICING_NAV_SOFTWARE_DEV_NAME)%'
+        software_dev_contact: '%env(default::string:SYLIUS_INVOICING_NAV_SOFTWARE_DEV_CONTACT)%'
+        software_dev_country_code: 'HU'
+        software_dev_tax_number: '%env(default::string:SYLIUS_INVOICING_NAV_SOFTWARE_DEV_TAX_NUMBER)%'
+
+parameters:
+    sylius_invoicing_nav.default_api_url: 'https://api-test.onlineszamla.nav.gov.hu/invoiceService/v3'
