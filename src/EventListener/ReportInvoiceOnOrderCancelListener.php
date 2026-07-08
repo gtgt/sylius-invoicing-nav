@@ -8,6 +8,7 @@ use Psr\Log\LoggerInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\InvoicingPlugin\Doctrine\ORM\InvoiceRepositoryInterface;
 use SyliusInvoicingNav\Enum\NavInvoiceOperation;
+use SyliusInvoicingNav\Exception\NavReportingException;
 use SyliusInvoicingNav\Reporter\NavInvoiceReporterInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Workflow\Event\CompletedEvent;
@@ -28,23 +29,18 @@ class ReportInvoiceOnOrderCancelListener
         $order = $event->getSubject();
         $invoice = $this->invoiceRepository->findOneByOrder($order);
 
-        $this->report($invoice, NavInvoiceOperation::STORNO);
-    }
-
-    private function report(\Sylius\InvoicingPlugin\Entity\InvoiceInterface $invoice, NavInvoiceOperation $operation): void
-    {
         try {
-            $transactionId = $this->navInvoiceReporter->report($invoice, $operation);
+            $transactionId = $this->navInvoiceReporter->report($invoice, NavInvoiceOperation::STORNO);
 
             $this->logger->info('Invoice reported to NAV.', [
                 'invoice_number' => $invoice->number(),
-                'operation' => $operation->value,
+                'operation' => NavInvoiceOperation::STORNO->value,
                 'transaction_id' => $transactionId,
             ]);
-        } catch (\Throwable $exception) {
+        } catch (NavReportingException $exception) {
             $this->logger->error('Failed to report invoice to NAV.', [
                 'invoice_number' => $invoice->number(),
-                'operation' => $operation->value,
+                'operation' => NavInvoiceOperation::STORNO->value,
                 'exception' => $exception,
             ]);
 

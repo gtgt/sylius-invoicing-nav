@@ -8,6 +8,7 @@ use Psr\Log\LoggerInterface;
 use Sylius\InvoicingPlugin\Doctrine\ORM\InvoiceRepositoryInterface;
 use Sylius\InvoicingPlugin\Event\OrderPaymentPaid;
 use SyliusInvoicingNav\Enum\NavInvoiceOperation;
+use SyliusInvoicingNav\Exception\NavReportingException;
 use SyliusInvoicingNav\Reporter\NavInvoiceReporterInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -25,23 +26,18 @@ class ReportInvoiceOnOrderPaymentPaidListener
     {
         $invoice = $this->invoiceRepository->findByOrderNumber($event->orderNumber())[0];
 
-        $this->report($invoice, NavInvoiceOperation::CREATE);
-    }
-
-    private function report(\Sylius\InvoicingPlugin\Entity\InvoiceInterface $invoice, NavInvoiceOperation $operation): void
-    {
         try {
-            $transactionId = $this->navInvoiceReporter->report($invoice, $operation);
+            $transactionId = $this->navInvoiceReporter->report($invoice, NavInvoiceOperation::CREATE);
 
             $this->logger->info('Invoice reported to NAV.', [
                 'invoice_number' => $invoice->number(),
-                'operation' => $operation->value,
+                'operation' => NavInvoiceOperation::CREATE->value,
                 'transaction_id' => $transactionId,
             ]);
-        } catch (\Throwable $exception) {
+        } catch (NavReportingException $exception) {
             $this->logger->error('Failed to report invoice to NAV.', [
                 'invoice_number' => $invoice->number(),
-                'operation' => $operation->value,
+                'operation' => NavInvoiceOperation::CREATE->value,
                 'exception' => $exception,
             ]);
 
